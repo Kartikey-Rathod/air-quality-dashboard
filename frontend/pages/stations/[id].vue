@@ -14,6 +14,7 @@
       <ul class="list-group mt-2">
         <li
           v-for="(value, key) in weighted"
+          
           :key="key"
           class="list-group-item d-flex justify-content-between"
         >
@@ -69,7 +70,7 @@
 import { ref, onMounted } from "vue";
 import { useRoute, useRuntimeConfig } from "#imports";
 
-// ===== STATE VARIABLES =====
+// ===== STATE VARIABLES  / variabili reattive=====
 // Holds the current station's details
 const station = ref(null);
 // Holds the metrics array of the station
@@ -91,7 +92,22 @@ const padding = 30;
 onMounted(async () => {
   try {
     const config = useRuntimeConfig();
-    const res = await $fetch(`${config.public.apiBase}/stations/${useRoute().params.id}`);
+
+    // chiamo il backend per prendere i dettagli della stazione
+    const res1 = await $fetch(`${config.public.apiBase}/stations`);
+    
+    // dichiaro una variabile per tenere l'id della stazione corrispondente al site
+    let siteId = null;
+
+    // ciclo le stazioni per trovare quella con il site corrispondente al parametro nell'url
+    res1.stations.forEach (station => {
+      if (station.site === useRoute().params.id){
+        // assegno l'id della stazione trovata 
+      siteId = station.id;
+      }
+    });
+
+    const res = await $fetch(`${config.public.apiBase}/stations/${siteId}`);
 
     if (res.error) throw new Error(res.message || "API error");
 
